@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chatbox Nhận diện nguy hiểm online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f6f8fb;margin:0;padding:20px}
+#chat{background:#eef2ff;border-radius:10px;padding:10px;height:300px;overflow:auto}
+.msg{margin:8px 0;padding:8px;border-radius:8px;max-width:80%}
+.user{background:#d1e7ff;margin-left:auto}
+.bot{background:#fff}
+</style>
+</head>
+<body>
+
+<h2>Chatbox Nhận diện hành vi dụ dỗ / bắt cóc online</h2>
+
+<div id="chat"></div>
+
+<input id="input" style="width:70%" placeholder="Nhập từ khóa...">
+<button onclick="sendMsg()">Gửi</button>
+<br><br>
+
+<h3>Nhập file JSON 1000 tình huống</h3>
+<input type="file" id="importFile" accept="application/json" onchange="importJSON(this.files[0])">
+
+<script>
+var scenarios = [];
+
+function appendUser(t){
+  let c=document.getElementById('chat');
+  let d=document.createElement('div');
+  d.className='msg user'; d.textContent=t; c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function appendBot(t){
+  let c=document.getElementById('chat');
+  let d=document.createElement('div');
+  d.className='msg bot'; d.innerHTML=t; c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+
+function sendMsg(){
+  let txt=document.getElementById('input').value.trim().toLowerCase();
+  appendUser(txt);
+  for(let sc of scenarios){
+    for(let k of sc.keys){
+      if(txt.includes(k)){
+        appendBot("<b>"+sc.title+"</b><br>"+sc.resp);
+        return;
+      }
+    }
+  }
+  appendBot("Không tìm thấy tình huống phù hợp.");
+}
+
+function importJSON(file){
+  let reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      scenarios=JSON.parse(e.target.result);
+      appendBot("Đã tải "+scenarios.length+" tình huống.");
+    }catch(err){
+      alert("File không hợp lệ");
+    }
+  };
+  reader.readAsText(file);
+}
+</script>
+
+</body>
+</html>
